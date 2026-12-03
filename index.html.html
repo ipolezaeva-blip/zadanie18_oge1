@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр: верные утверждения по геометрии · 9 класс</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f1f5f9; color: #0f172a; line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; margin: 0 0 24px; font-size: 14px; }
+
+  /* прогресс */
+  .progress-bar {
+    height: 8px; background: #e2e8f0; border-radius: 999px;
+    margin-bottom: 8px; overflow: hidden;
+  }
+  .progress-bar > div {
+    height: 100%; background: #2563eb; border-radius: 999px;
+    width: 0; transition: width .3s ease;
+  }
+  .progress-text {
+    font-size: 13px; color: #64748b; margin-bottom: 20px;
+    display: flex; justify-content: space-between;
+  }
+
+  .task {
+    background: #fff; border-radius: 14px; padding: 20px;
+    margin-bottom: 16px; border: 2px solid transparent;
+    box-shadow: 0 1px 3px rgba(15,23,42,.08);
+    transition: border-color .2s;
+  }
+  .task.ok  { border-color: #22c55e; }
+  .task.bad { border-color: #ef4444; }
+
+  .task-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .num {
+    flex: 0 0 28px; height: 28px; border-radius: 8px;
+    background: #e2e8f0; color: #334155;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  .task.ok .num  { background: #dcfce7; color: #166534; }
+  .task.bad .num { background: #fee2e2; color: #991b1b; }
+  .task h2 { font-size: 15px; margin: 0; font-weight: 600; }
+
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .tag.tri { background: #dbeafe; color: #1e40af; }
+  .tag.cir { background: #dcfce7; color: #166534; }
+  .tag.par { background: #fef3c7; color: #92400e; }
+
+  .task-body p { margin: 0 0 12px; }
+  .task-body p:last-child { margin-bottom: 0; }
+
+  .single-q .stmt {
+    font-size: 15px; padding: 14px 16px; margin-bottom: 12px;
+    border-radius: 10px; border: 1.5px solid #e2e8f0;
+    background: #fff;
+  }
+  .single-q .answer-buttons {
+    display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap;
+  }
+  .single-q .answer-buttons button {
+    flex: 1 1 140px; padding: 12px 18px; font-size: 15px;
+    border-radius: 10px; border: 2px solid transparent; cursor: pointer;
+    font-weight: 700; transition: .15s;
+  }
+  .btn-true  { background: #dcfce7; color: #166534; border-color: #22c55e !important; }
+  .btn-true:hover:not(:disabled) { background: #bbf7d0; }
+  .btn-false { background: #fee2e2; color: #991b1b; border-color: #ef4444 !important; }
+  .btn-false:hover:not(:disabled) { background: #fecaca; }
+  .answer-buttons button:disabled { opacity: .55; cursor: default; }
+
+  .single-explain {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    font-size: 14px; display: none;
+  }
+  .single-explain.show { display: block; }
+  .single-explain.good { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+  .single-explain.bad  { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+  .single-explain b { display: block; margin-bottom: 4px; }
+
+  .next-wrap { margin-top: 18px; display: none; }
+  .next-wrap.show { display: block; }
+
+  .done-screen {
+    background: #fff; border-radius: 14px; padding: 32px 24px;
+    text-align: center; box-shadow: 0 1px 3px rgba(15,23,42,.08);
+    display: none;
+  }
+  .done-screen.show { display: block; }
+  .done-screen h2 { font-size: 22px; margin: 0 0 10px; }
+  .done-screen .score-big {
+    font-size: 44px; font-weight: 800; color: #2563eb; margin: 12px 0;
+  }
+  .done-screen p { color: #475569; margin: 0 0 8px; }
+
+  .controls { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 600; padding: 12px 26px; border-radius: 10px;
+    border: none; cursor: pointer; transition: .15s;
+  }
+  .primary { background: #2563eb; color: #fff; }
+  .primary:hover:not(:disabled) { background: #1d4ed8; }
+  button:not(.primary) { background: #e2e8f0; color: #334155; }
+  button:not(.primary):hover { background: #cbd5e1; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .hint { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+
+  /* --- защита от перехода --- */
+  .lock-badge {
+    position: fixed; top: 12px; right: 16px; z-index: 1000;
+    background: #0f172a; color: #fff; font-size: 12px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px; display: none;
+    box-shadow: 0 4px 16px rgba(15,23,42,.35);
+  }
+  .lock-badge.show { display: block; }
+
+  .warn-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(15,23,42,.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .warn-overlay.show { display: flex; }
+  .warn-card {
+    background: #fff; border-radius: 16px; max-width: 460px; width: 100%;
+    padding: 24px; box-shadow: 0 24px 60px rgba(15,23,42,.35);
+    animation: pop .2s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(.92); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .warn-card h3 { margin: 0 0 8px; font-size: 18px; color: #b91c1c; }
+  .warn-card p { margin: 0 0 10px; font-size: 14px; color: #334155; }
+  .warn-card .counter { font-weight: 700; color: #b91c1c; }
+  .warn-card .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .warn-card button { flex: 1; }
+
+  .block-screen {
+    position: fixed; inset: 0; z-index: 3000;
+    background: #0f172a; color: #fff; display: none;
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  .block-screen.show { display: flex; }
+  .block-screen .inner { max-width: 520px; }
+  .block-screen h2 { font-size: 26px; margin: 0 0 12px; color: #f87171; }
+  .block-screen p { font-size: 15px; color: #cbd5e1; margin: 0 0 8px; }
+  .block-screen small { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="lock-badge" id="lockBadge">Режим экзамена · переходы заблокированы</div>
+
+<div class="wrap">
+  <header>
+    <h1>Тренажёр по геометрии · 9 класс</h1>
+    <p class="sub">Верно ли утверждение? Темы: треугольники, окружность, параллельность прямых. Формат ОГЭ.</p>
+  </header>
+
+  <div class="progress-bar"><div id="progressFill"></div></div>
+  <div class="progress-text">
+    <span id="progressLabel">Вопрос 1 из 40</span>
+    <span id="progressScore">Правильно: 0</span>
+  </div>
+
+  <main id="stage"></main>
+
+  <div class="controls" id="bottomControls" style="display:none">
+    <button id="newBtn">Новый вариант</button>
+  </div>
+
+</div>
+
+<!-- Оверлей предупреждения -->
+<div class="warn-overlay" id="warnOverlay">
+  <div class="warn-card">
+    <h3>⚠️ Попытка перехода</h3>
+    <p>Во время прохождения тренажёра переходы на другие страницы запрещены.</p>
+    <p>Нарушение <span class="counter" id="warnCount">1</span> из <b>3</b>. После третьего нарушения работа будет заблокирована.</p>
+    <div class="actions">
+      <button class="primary" id="warnOk">Вернуться к работе</button>
+    </div>
+  </div>
+</div>
+
+<!-- Экран блокировки -->
+<div class="block-screen" id="blockScreen">
+  <div class="inner">
+    <h2>Работа заблокирована</h2>
+    <p>Зафиксировано 3 нарушения правил (попытка перехода на другую страницу).</p>
+    <p><small>Обновите страницу, чтобы начать заново.</small></p>
+  </div>
+</div>
+
+<script>
+/* ===================== УТИЛИТЫ ===================== */
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ===================== БАНК ВОПРОСОВ ===================== */
+/*
+  40 вопросов. В каждом: тема, заголовок, текст утверждения,
+  верно ли оно (ok) и пояснение.
+*/
+const QUESTIONS = [
+  /* ---------- ТРЕУГОЛЬНИКИ (14) ---------- */
+  {
+    theme: 'tri',
+    title: 'Треугольники. Сумма углов',
+    text: 'Сумма углов треугольника равна 180°.',
+    ok: true,
+    explain: 'Верно: сумма углов любого треугольника равна 180°.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Внешний угол',
+    text: 'Внешний угол треугольника равен сумме двух внутренних, не смежных с ним.',
+    ok: true,
+    explain: 'Верно: это свойство внешнего угла треугольника.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Медиана',
+    text: 'Медиана треугольника делит его на два равных треугольника.',
+    ok: false,
+    explain: 'Неверно: медиана делит треугольник на два равновеликих (равных по площади), но не равных треугольника.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Равнобедренный',
+    text: 'В равнобедренном треугольнике все углы равны.',
+    ok: false,
+    explain: 'Неверно: в равнобедренном треугольнике равны только углы при основании.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Подобие',
+    text: 'Если два угла одного треугольника равны двум углам другого, то треугольники подобны.',
+    ok: true,
+    explain: 'Верно: это первый признак подобия треугольников.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Равенство',
+    text: 'Если две стороны и угол между ними одного треугольника равны двум сторонам и углу между ними другого, то треугольники равны.',
+    ok: true,
+    explain: 'Верно: это первый признак равенства треугольников.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Углы и стороны',
+    text: 'В любом треугольнике против большей стороны лежит меньший угол.',
+    ok: false,
+    explain: 'Неверно: против большей стороны лежит больший угол.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Биссектриса',
+    text: 'Биссектриса угла треугольника делит противоположную сторону пополам.',
+    ok: false,
+    explain: 'Неверно: пополам противоположную сторону делит медиана, а не биссектриса.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Гипотенуза',
+    text: 'В прямоугольном треугольнике гипотенуза больше любого катета.',
+    ok: true,
+    explain: 'Верно: гипотенуза лежит против прямого угла и всегда длиннее катета.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Катет и угол 30°',
+    text: 'Если катет прямоугольного треугольника равен половине гипотенузы, то угол, противолежащий этому катету, равен 30°.',
+    ok: true,
+    explain: 'Верно: это свойство прямоугольного треугольника с углом 30°.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Высота равнобедренного',
+    text: 'Высота равнобедренного треугольника, проведённая к основанию, является медианой и биссектрисой.',
+    ok: true,
+    explain: 'Верно: это свойство равнобедренного треугольника.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Тупоугольный',
+    text: 'В тупоугольном треугольнике все углы тупые.',
+    ok: false,
+    explain: 'Неверно: в тупоугольном треугольнике только один угол тупой, остальные острые.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Средняя линия',
+    text: 'Средняя линия треугольника параллельна одной из его сторон и равна её половине.',
+    ok: true,
+    explain: 'Верно: это свойство средней линии треугольника.'
+  },
+  {
+    theme: 'tri',
+    title: 'Треугольники. Неравенство треугольника',
+    text: 'Сумма двух сторон треугольника всегда больше третьей.',
+    ok: true,
+    explain: 'Верно: это неравенство треугольника.'
+  },
+
+  /* ---------- ОКРУЖНОСТЬ (13) ---------- */
+  {
+    theme: 'cir',
+    title: 'Окружность. Вписанный угол',
+    text: 'Вписанный угол равен половине дуги, на которую он опирается.',
+    ok: true,
+    explain: 'Верно: вписанный угол равен половине дуги, на которую опирается.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Центральный угол',
+    text: 'Центральный угол равен дуге, на которую он опирается.',
+    ok: true,
+    explain: 'Верно: центральный угол равен дуге, на которую опирается.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Угол на диаметр',
+    text: 'Вписанный угол, опирающийся на диаметр, равен 90°.',
+    ok: true,
+    explain: 'Верно: угол, опирающийся на диаметр, прямой.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Вписанные углы на дугу',
+    text: 'Все вписанные углы, опирающиеся на одну и ту же дугу, равны.',
+    ok: true,
+    explain: 'Верно: вписанные углы, опирающиеся на одну дугу, равны.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Касательная и радиус',
+    text: 'Касательная к окружности перпендикулярна радиусу, проведённому в точку касания.',
+    ok: true,
+    explain: 'Верно: это свойство касательной.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Отрезки касательных',
+    text: 'Отрезки касательных, проведённых из одной точки, равны.',
+    ok: true,
+    explain: 'Верно: это свойство отрезков касательных из одной точки.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Через две точки',
+    text: 'Через любые две точки плоскости можно провести окружность.',
+    ok: false,
+    explain: 'Неверно: через две точки можно провести бесконечно много окружностей, но не через любые две — нужны три точки, не лежащие на одной прямой.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Диаметр',
+    text: 'Хорда, проходящая через центр, называется диаметром.',
+    ok: true,
+    explain: 'Верно: хорда, проходящая через центр, — диаметр.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Пересекающиеся хорды',
+    text: 'Если две хорды окружности пересекаются, то произведение отрезков одной хорды равно произведению отрезков другой.',
+    ok: true,
+    explain: 'Верно: это свойство пересекающихся хорд.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Вписанный и центральный',
+    text: 'Вписанный угол равен центральному углу, опирающемуся на ту же дугу.',
+    ok: false,
+    explain: 'Неверно: вписанный угол в два раза меньше центрального, опирающегося на ту же дугу.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Прямая и окружность',
+    text: 'Если расстояние от центра окружности до прямой меньше радиуса, то прямая пересекает окружность в двух точках.',
+    ok: true,
+    explain: 'Верно: прямая пересекает окружность в двух точках.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Описанная около треугольника',
+    text: 'Около любого треугольника можно описать окружность.',
+    ok: true,
+    explain: 'Верно: около любого треугольника можно описать окружность.'
+  },
+  {
+    theme: 'cir',
+    title: 'Окружность. Через три точки',
+    text: 'Через любые три точки можно провести окружность.',
+    ok: false,
+    explain: 'Неверно: если три точки лежат на одной прямой, окружность через них провести нельзя.'
+  },
+
+  /* ---------- ПАРАЛЛЕЛЬНОСТЬ (13) ---------- */
+  {
+    theme: 'par',
+    title: 'Параллельность. Соответственные углы',
+    text: 'Если две прямые параллельны, то соответственные углы равны.',
+    ok: true,
+    explain: 'Верно: это свойство параллельных прямых.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Накрест лежащие углы',
+    text: 'Если две прямые параллельны, то накрест лежащие углы равны.',
+    ok: true,
+    explain: 'Верно: это свойство параллельных прямых.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Односторонние углы',
+    text: 'Если две прямые параллельны, то сумма односторонних углов равна 180°.',
+    ok: true,
+    explain: 'Верно: это свойство параллельных прямых.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Признак по соответственным',
+    text: 'Если соответственные углы равны, то прямые параллельны.',
+    ok: true,
+    explain: 'Верно: это признак параллельности прямых.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Односторонние равны?',
+    text: 'Если две прямые параллельны, то внутренние односторонние углы равны.',
+    ok: false,
+    explain: 'Неверно: односторонние углы в сумме дают 180°, а не равны.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Сумма накрест лежащих',
+    text: 'Если две прямые параллельны, то сумма накрест лежащих углов равна 180°.',
+    ok: false,
+    explain: 'Неверно: накрест лежащие углы равны, а не в сумме 180°.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Признак по односторонним',
+    text: 'Если при пересечении двух прямых секущей сумма односторонних углов равна 180°, то прямые параллельны.',
+    ok: true,
+    explain: 'Верно: это признак параллельности прямых.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Аксиома',
+    text: 'Через точку, не лежащую на данной прямой, можно провести ровно одну прямую, параллельную данной.',
+    ok: true,
+    explain: 'Верно: это аксиома параллельности.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Перпендикулярные третьей',
+    text: 'Две прямые, перпендикулярные третьей, параллельны.',
+    ok: true,
+    explain: 'Верно: две прямые, перпендикулярные третьей, параллельны.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Транзитивность',
+    text: 'Если две прямые параллельны третьей, то они параллельны друг другу.',
+    ok: true,
+    explain: 'Верно: это следствие из аксиомы параллельности.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Бесконечно много',
+    text: 'Через любую точку плоскости можно провести бесконечно много прямых, параллельных данной.',
+    ok: false,
+    explain: 'Неверно: через точку можно провести только одну прямую, параллельную данной.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Пересечение',
+    text: 'Если прямая пересекает одну из двух параллельных прямых, то она пересекает и другую.',
+    ok: true,
+    explain: 'Верно: прямая, пересекающая одну из параллельных, пересекает и другую.'
+  },
+  {
+    theme: 'par',
+    title: 'Параллельность. Все углы равны?',
+    text: 'Если две прямые параллельны, то все образованные ими с секущей углы равны между собой.',
+    ok: false,
+    explain: 'Неверно: равны только соответственные и накрест лежащие, а не все восемь.'
+  }
+];
+
+const TAGS = {
+  tri: { cls: 'tri', label: 'Треугольники' },
+  cir: { cls: 'cir', label: 'Окружность' },
+  par: { cls: 'par', label: 'Параллельность' }
+};
+
+/* ===================== СОСТОЯНИЕ ===================== */
+let queue = [];
+let qi = 0;
+let correctCount = 0;
+let answered = false;
+
+/* ===================== ПОСТРОЕНИЕ ОЧЕРЕДИ ===================== */
+function buildQueue() {
+  return shuffle(QUESTIONS);
+}
+
+/* ===================== ПРОГРЕСС ===================== */
+function updateProgress() {
+  const total = queue.length;
+  const done = qi;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent =
+    done < total ? `Вопрос ${qi + 1} из ${total}` : `Вопросов: ${total}`;
+  document.getElementById('progressScore').textContent =
+    `Правильно: ${correctCount}`;
+}
+
+/* ===================== РЕНДЕР ВОПРОСА ===================== */
+function renderQuestion() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = '';
+
+  if (qi >= queue.length) {
+    renderDone();
+    return;
+  }
+
+  answered = false;
+  const q = queue[qi];
+  const tag = TAGS[q.theme];
+
+  const card = document.createElement('section');
+  card.className = 'task single-q';
+  card.innerHTML = `
+    <div class="task-head">
+      <div class="num">${qi + 1}</div>
+      <div>
+        <span class="tag ${tag.cls}">${tag.label}</span>
+        <h2>${q.title}</h2>
+      </div>
+    </div>
+    <div class="task-body">
+      <p class="hint">Верно ли утверждение?</p>
+      <div class="stmt">
+        <span class="txt">${q.text}</span>
+      </div>
+      <div class="answer-buttons">
+        <button type="button" class="btn-true" data-ans="true">Верно</button>
+        <button type="button" class="btn-false" data-ans="false">Неверно</button>
+      </div>
+      <div class="single-explain"></div>
+      <div class="next-wrap">
+        <button type="button" class="primary" id="nextBtn">Следующий вопрос →</button>
+      </div>
+    </div>`;
+
+  stage.appendChild(card);
+
+  const explainEl = card.querySelector('.single-explain');
+  const nextWrap = card.querySelector('.next-wrap');
+  const nextBtn = card.querySelector('#nextBtn');
+  const btnTrue = card.querySelector('.btn-true');
+  const btnFalse = card.querySelector('.btn-false');
+
+  function answer(userSaysTrue) {
+    if (answered) return;
+    answered = true;
+
+    const isCorrect = (userSaysTrue === q.ok);
+    if (isCorrect) correctCount++;
+
+    btnTrue.disabled = true;
+    btnFalse.disabled = true;
+
+    card.classList.add(isCorrect ? 'ok' : 'bad');
+
+    explainEl.classList.add('show', isCorrect ? 'good' : 'bad');
+    explainEl.innerHTML = `
+      <b>${isCorrect ? '✓ Верно!' : '✗ Неверно'}</b>
+      <div>${q.explain}</div>`;
+
+    if (q.ok) {
+      btnTrue.style.outline = '3px solid #16a34a';
+    } else {
+      btnFalse.style.outline = '3px solid #16a34a';
+    }
+
+    updateProgress();
+    nextWrap.classList.add('show');
+    nextBtn.focus();
+  }
+
+  btnTrue.addEventListener('click', () => answer(true));
+  btnFalse.addEventListener('click', () => answer(false));
+
+  nextBtn.addEventListener('click', () => {
+    qi++;
+    renderQuestion();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+/* ===================== ИТОГОВЫЙ ЭКРАН ===================== */
+function renderDone() {
+  const stage = document.getElementById('stage');
+  const total = queue.length;
+  const pct = total ? Math.round(correctCount / total * 100) : 0;
+  let mark = '';
+  if (pct >= 85) mark = 'Отлично!';
+  else if (pct >= 65) mark = 'Хорошо';
+  else if (pct >= 45) mark = 'Стоит повторить';
+  else mark = 'Нужно потренироваться';
+
+  stage.innerHTML = `
+    <section class="done-screen show">
+      <h2>Тренажёр завершён</h2>
+      <div class="score-big">${correctCount} / ${total}</div>
+      <p>Правильных ответов: <b>${pct}%</b></p>
+      <p>${mark}</p>
+      <div class="controls" style="justify-content:center; margin-top:20px">
+        <button class="primary" id="restartBtn">Пройти заново</button>
+      </div>
+    </section>`;
+
+  document.getElementById('bottomControls').style.display = 'none';
+  document.getElementById('restartBtn').addEventListener('click', startNewVariant);
+  updateProgress();
+}
+
+/* ===================== СТАРТ / ПЕРЕЗАПУСК ===================== */
+function startNewVariant() {
+  queue = buildQueue();
+  qi = 0;
+  correctCount = 0;
+  answered = false;
+  document.getElementById('bottomControls').style.display = 'flex';
+  updateProgress();
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===================== ЗАЩИТА ОТ ПЕРЕХОДОВ ===================== */
+const MAX_WARNINGS = 3;
+let warnings = 0;
+let blocked = false;
+
+const warnOverlay = document.getElementById('warnOverlay');
+const warnCountEl = document.getElementById('warnCount');
+const blockScreen = document.getElementById('blockScreen');
+const lockBadge  = document.getElementById('lockBadge');
+
+function registerViolation() {
+  if (blocked) return;
+  warnings++;
+  warnCountEl.textContent = warnings;
+
+  if (warnings >= MAX_WARNINGS) {
+    blocked = true;
+    warnOverlay.classList.remove('show');
+    blockScreen.classList.add('show');
+    return;
+  }
+
+  warnOverlay.classList.add('show');
+}
+
+document.getElementById('warnOk').addEventListener('click', () => {
+  warnOverlay.classList.remove('show');
+});
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.href) {
+    e.preventDefault();
+    registerViolation();
+  }
+}, true);
+
+window.addEventListener('beforeunload', e => {
+  if (blocked) return;
+  e.preventDefault();
+  e.returnValue = '';
+  registerViolation();
+  return '';
+});
+
+window.addEventListener('popstate', () => {
+  if (blocked) return;
+  history.pushState(null, '', location.href);
+  registerViolation();
+});
+
+window.addEventListener('keydown', e => {
+  if (blocked) return;
+  const k = e.key.toLowerCase();
+  const nav =
+    (e.altKey && (k === 'arrowleft' || k === 'arrowright')) ||
+    k === 'f5' ||
+    ((e.ctrlKey || e.metaKey) && (k === 'r' || k === 'w' || k === 't' || k === 'n')) ||
+    ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 't');
+  if (nav) {
+    e.preventDefault();
+    registerViolation();
+  }
+}, true);
+
+document.addEventListener('contextmenu', e => {
+  if (blocked) return;
+  e.preventDefault();
+  registerViolation();
+});
+
+history.pushState(null, '', location.href);
+lockBadge.classList.add('show');
+
+/* ===================== ИНИЦИАЛИЗАЦИЯ ===================== */
+document.getElementById('newBtn').addEventListener('click', startNewVariant);
+startNewVariant();
+</script>
+</body>
+</html>
